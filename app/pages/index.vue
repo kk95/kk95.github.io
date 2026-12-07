@@ -6,9 +6,9 @@ const nav = [
   { id: 'stack', label: 'Day to day' },
   { id: 'work', label: 'Work' },
   { id: 'contributions', label: 'Contributions' },
-  { id: 'side-projects', label: 'Side projects' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'outside', label: 'Outside work' },
+  { id: 'side-projects', label: 'Side projects' },
 ]
 const links = [
   { href: 'mailto:kshitijkarke@gmail.com', label: 'kshitijkarke@gmail.com' },
@@ -31,6 +31,17 @@ const docked = ref(false)
 const showBar = ref(false)
 const active = ref('about')
 const bar = ref<HTMLElement>()
+
+// Easter egg: three quick clicks on the headshot reveal a remix I made.
+const egg = ref(false)
+let clicks = 0
+let clickTimer: ReturnType<typeof setTimeout> | undefined
+function avatarClick() {
+  clicks++
+  clearTimeout(clickTimer)
+  clickTimer = setTimeout(() => { clicks = 0 }, 700)
+  if (clicks >= 3) { clicks = 0; egg.value = true }
+}
 
 function onScroll() {
   const wide = window.innerWidth >= DOCK_MIN_WIDTH
@@ -75,7 +86,7 @@ onBeforeUnmount(() => {
     </div>
 
     <aside class="rail" :inert="!docked">
-      <div class="avatar rail-avatar">
+      <div class="avatar rail-avatar" @click="avatarClick">
         <picture>
           <source srcset="/images/kk-headshot.webp" type="image/webp">
           <img src="/images/kk-headshot.jpg" alt="" width="480" height="480">
@@ -100,7 +111,7 @@ onBeforeUnmount(() => {
             <p class="eyebrow mono">Software engineer · Spill Center · since 2019</p>
             <h1>Kshitij "KK" Karke</h1>
           </div>
-          <div class="avatar">
+          <div class="avatar" @click="avatarClick">
             <picture>
               <source srcset="/images/kk-headshot.webp" type="image/webp">
               <img src="/images/kk-headshot.jpg" alt="Kshitij Karke" width="480" height="480">
@@ -153,17 +164,6 @@ onBeforeUnmount(() => {
         <ContributionChart v-reveal />
       </section>
 
-      <section id="side-projects">
-        <h2 v-reveal>Side projects</h2>
-        <ul class="small-grid two">
-          <li v-for="(s, i) in sideProjects" :key="s.name" v-reveal="i * 90" class="small card-lift">
-            <h3>{{ s.name }}</h3>
-            <p>{{ s.body }}</p>
-            <span class="mono muted">{{ s.meta }}</span>
-            <a v-if="s.link" class="visit" :href="s.link.href">{{ s.link.label }} <span class="arrow">→</span></a>
-          </li>
-        </ul>
-      </section>
 
       <section id="timeline">
         <h2 v-reveal>Timeline</h2>
@@ -188,7 +188,27 @@ onBeforeUnmount(() => {
         </div>
         <LucySlideshow class="inline-lucy" />
       </section>
+
+      <section id="side-projects">
+        <h2 v-reveal>Side projects</h2>
+        <ul class="small-grid two">
+          <li v-for="(s, i) in sideProjects" :key="s.name" v-reveal="i * 90" class="small card-lift">
+            <h3>{{ s.name }}</h3>
+            <p>{{ s.body }}</p>
+            <span class="mono muted">{{ s.meta }}</span>
+            <a v-if="s.link" class="visit" :href="s.link.href">{{ s.link.label }} <span class="arrow">→</span></a>
+          </li>
+        </ul>
+      </section>
     </main>
+
+    <Transition name="egg">
+      <div v-if="egg" class="egg" role="status">
+        <span>♪ You found it: a drum &amp; bass remix I made, <em>Saathiya × Kho Gayi</em>.</span>
+        <a href="https://kk95.github.io/dnb-remix/">Listen</a>
+        <button type="button" aria-label="Close" @click="egg = false">×</button>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -279,7 +299,16 @@ h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); letter-spacing: -0.01em; margin-bott
    width is 0.8 of its height. Only very short windows move her under Outside work. */
 .rail-lucy { width: clamp(110px, calc((100vh - 760px) * 0.8), 200px); }
 .inline-lucy { display: none; max-width: 280px; margin-top: 28px; }
-@media (max-height: 899px) { .rail-lucy { display: none; } .inline-lucy { display: block; } }
+/* Shorter windows keep Lucy in the rail as a smaller photo without the caption;
+   only really short ones move her under Outside work. */
+@media (max-height: 899px) { .rail-lucy { width: clamp(80px, calc((100vh - 700px) * 0.8), 150px); } .rail-lucy :deep(figcaption) { display: none; } }
+@media (max-height: 789px) { .rail-lucy { display: none; } .inline-lucy { display: block; } }
+
+.avatar { cursor: pointer; }
+.egg { position: fixed; z-index: 60; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.9rem; box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); }
+.egg button { border: 0; background: none; color: var(--ink-3); font-size: 1.2rem; cursor: pointer; padding: 0 2px; }
+.egg-enter-active, .egg-leave-active { transition: opacity 0.35s, transform 0.35s var(--ease-out); }
+.egg-enter-from, .egg-leave-to { opacity: 0; transform: translate(-50%, 12px); }
 
 .about p { font-size: 1.08rem; max-width: 64ch; }
 
