@@ -205,7 +205,7 @@ onBeforeUnmount(() => {
     <Transition name="egg">
       <div v-if="egg" class="egg" role="status">
         <span>♪ You found it: a drum &amp; bass remix I made, <em>Saathiya × Kho Gayi</em>.</span>
-        <a href="https://kk95.github.io/dnb-remix/">Listen</a>
+        <a href="https://kk95.github.io/dnb-remix/docs/">Listen</a>
         <button type="button" aria-label="Close" @click="egg = false">×</button>
       </div>
     </Transition>
@@ -299,10 +299,15 @@ h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); letter-spacing: -0.01em; margin-bott
    width is 0.8 of its height. Only very short windows move her under Outside work. */
 .rail-lucy { width: clamp(110px, calc((100vh - 760px) * 0.8), 200px); }
 .inline-lucy { display: none; max-width: 280px; margin-top: 28px; }
-/* Shorter windows keep Lucy in the rail as a smaller photo without the caption;
-   only really short ones move her under Outside work. */
-@media (max-height: 899px) { .rail-lucy { width: clamp(80px, calc((100vh - 700px) * 0.8), 150px); } .rail-lucy :deep(figcaption) { display: none; } }
-@media (max-height: 789px) { .rail-lucy { display: none; } .inline-lucy { display: block; } }
+/* Shorter windows: the title stays on one line, the photo shrinks to fit, and the
+   caption sits under it across the rail's full width. */
+@media (max-height: 899px) {
+  .rail-lucy { width: auto; }
+  .rail-lucy :deep(.title) { white-space: nowrap; }
+  .rail-lucy :deep(.frame) { width: clamp(60px, calc((100vh - 705px) * 0.8), 130px); }
+  .rail-lucy :deep(q) { min-height: 0; }
+}
+@media (max-height: 809px) { .rail-lucy { display: none; } .inline-lucy { display: block; } }
 
 .avatar { cursor: pointer; }
 .egg { position: fixed; z-index: 60; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.9rem; box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); }
