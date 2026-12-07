@@ -87,6 +87,12 @@ export const sideProjects: SmallProject[] = [
     meta: 'Vue 3 · three.js · Cloudflare Workers',
     link: { href: 'https://strch.ing', label: 'strch.ing' },
   },
+  {
+    name: 'Saathiya × Kho Gayi (D&B remix)',
+    body: 'A drum & bass remix mashing "Saathiya" with the kSaya rework of "Kho Gayi" at 170 BPM. Made with my own command-line pipeline: stem separation, time-stretching and mixing, plus a small tuner UI for loop points.',
+    meta: 'demucs · rubberband · sox · GitHub Pages',
+    link: { href: 'https://kk95.github.io/dnb-remix/', label: 'listen' },
+  },
 ]
 
 export const milestones = [
